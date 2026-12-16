@@ -1,0 +1,18 @@
+import type { Metadata } from "next";
+import { Atkinson_Hyperlegible } from "next/font/google";
+import "./globals.css";
+
+const font = Atkinson_Hyperlegible({ subsets: ["latin"], weight: ["400", "700"] });
+
+export const metadata: Metadata = {
+  title: "CarePoint",
+  description: "Clinic management system",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body className={`${font.className} antialiased`}>{children}</body>
+    </html>
+  );
+}
