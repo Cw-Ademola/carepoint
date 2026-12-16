@@ -1,4 +1,5 @@
 import { Bell } from "lucide-react";
+import { UserMenu } from "@/features/auth/UserMenu";
 import { MobileNav } from "./MobileNav";
 
 export function TopBar() {
@@ -9,10 +10,7 @@ export function TopBar() {
         <button type="button" aria-label="Notifications" className="p-2">
           <Bell className="size-5" aria-hidden />
         </button>
-        <div className="text-right text-sm">
-          <p className="font-bold">Demo User</p>
-          <p className="text-muted">Receptionist</p>
-        </div>
+        <UserMenu />
       </div>
     </header>
   );

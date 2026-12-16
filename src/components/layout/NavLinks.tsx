@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CalendarDays, LayoutDashboard, Receipt, Users } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { useAuth } from "@/features/auth/AuthProvider";
+import { canVisit } from "@/lib/permissions";
 
 const links = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -14,7 +16,8 @@ const links = [
 
 export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
-
+  const { user } = useAuth();
+    const visibleLinks = links.filter((link) => user && canVisit(user.role, link.href));
   return (
     <nav aria-label="Main" className="space-y-1">
       {links.map(({ href, label, icon: Icon }) => {
