@@ -1,30 +1,27 @@
-import { mockPatients } from "@/mocks/patients";
+import { api, ApiError } from "@/lib/api";
 import type { NewPatient, Patient } from "@/types/patient";
 
-let patients = [...mockPatients];
-const wait = () => new Promise((resolve) => setTimeout(resolve, 400));
 export const PAGE_SIZE = 5;
 
 export async function getPatients(query: { search: string; gender: string; page: number }) {
-  await wait();
-  const term = query.search.trim().toLowerCase();
-  const matches = patients.filter(
-    (p) =>
-      (p.name.toLowerCase().includes(term) || p.phone.includes(term)) &&
-      (!query.gender || p.gender === query.gender),
-  );
-  const start = (query.page - 1) * PAGE_SIZE;
-  return { items: matches.slice(start, start + PAGE_SIZE), total: matches.length };
+  const params = new URLSearchParams({
+    search: query.search,
+    page: String(query.page),
+    limit: String(PAGE_SIZE),
+  });
+  if (query.gender) params.set("gender", query.gender);
+  return api<{ items: Patient[]; total: number }>(`/patients?${params}`);
 }
 
 export async function getPatient(id: string): Promise<Patient | undefined> {
-  await wait();
-  return patients.find((p) => p.id === id);
+  try {
+    return await api<Patient>(`/patients/${id}`);
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) return undefined;
+    throw err;
+  }
 }
 
 export async function createPatient(data: NewPatient): Promise<Patient> {
-  await wait();
-  const patient = { ...data, id: crypto.randomUUID() };
-  patients = [patient, ...patients];
-  return patient;
+  return api<Patient>("/patients", { method: "POST", body: data });
 }

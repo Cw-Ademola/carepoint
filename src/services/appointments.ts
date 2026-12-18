@@ -1,6 +1,7 @@
 import type { AppointmentStatus } from "@/components/ui/StatusBadge";
 import { doctors, mockAppointments } from "@/mocks/appointments";
 import type { Appointment, NewAppointment } from "@/types/appointment";
+import { addNotification } from "./notifications";
 
 let appointments = [...mockAppointments];
 const wait = () => new Promise((resolve) => setTimeout(resolve, 300));
@@ -30,6 +31,10 @@ export async function createAppointment(data: NewAppointment): Promise<Appointme
   if (taken.includes(data.time)) throw new Error("That time was just taken. Choose another.");
   const appointment: Appointment = { ...data, id: crypto.randomUUID(), status: "booked" };
   appointments = [...appointments, appointment];
+    addNotification({
+    message: `New appointment: ${data.patientName} on ${data.date} at ${data.time}.`,
+    roles: ["receptionist", "doctor", "admin"],
+  });
   return appointment;
 }
 
