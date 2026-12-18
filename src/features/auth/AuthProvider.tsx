@@ -1,46 +1,46 @@
 "use client";
 
-import { createContext, useContext, useSyncExternalStore } from "react";
-import { loginUser } from "@/services/auth";
+import { createContext, useContext, useEffect, useState } from "react";
+import { getCurrentUser, loginUser, logoutUser } from "@/services/auth";
 import type { User } from "@/types/auth";
-
-const KEY = "carepoint-user";
-const listeners = new Set<() => void>();
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
-function save(user: User | null) {
-  if (user) localStorage.setItem(KEY, JSON.stringify(user));
-  else localStorage.removeItem(KEY);
-  listeners.forEach((listener) => listener());
-}
 
 type AuthValue = {
   user: User | null;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const stored = useSyncExternalStore(
-    subscribe,
-    () => localStorage.getItem(KEY),
-    () => undefined, // the server has no localStorage
-  );
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // On first load, ask the server who is logged in
+  useEffect(() => {
+    let active = true;
+    getCurrentUser()
+      .then((current) => {
+        if (active) setUser(current);
+      })
+      .catch(() => {}) // server unreachable: treat as logged out
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const value: AuthValue = {
-    user: stored ? (JSON.parse(stored) as User) : null,
-    isLoading: stored === undefined,
-    login: async (email, password) => save(await loginUser(email, password)),
-    logout: () => save(null),
+    user,
+    isLoading,
+    login: async (email, password) => setUser(await loginUser(email, password)),
+    logout: async () => {
+      await logoutUser().catch(() => {});
+      setUser(null);
+    },
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
