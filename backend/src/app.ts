@@ -2,6 +2,7 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
 import { authRouter } from "./routes/auth";
+import { patientsRouter } from "./routes/patients";
 
 export const app = express();
 
@@ -14,3 +15,4 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.use("/api/auth", authRouter);
+app.use("/api/patients", patientsRouter);
