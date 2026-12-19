@@ -19,17 +19,10 @@ export async function getCurrentUser(): Promise<User | null> {
   }
 }
 
-// Still mock until the backend has these routes
-const wait = () => new Promise((resolve) => setTimeout(resolve, 700));
-
-export async function requestPasswordReset(email: string) {
-  await wait();
-  console.log("Mock reset requested for", email);
+export function requestPasswordReset(email: string) {
+  return api<void>("/auth/forgot-password", { method: "POST", body: { email } });
 }
 
-export async function resetPassword(token: string, password: string) {
-  await wait();
-  if (token !== "demo-token" || password.length < 8) {
-    throw new Error("This reset link is invalid. Request a new one.");
-  }
+export function resetPassword(token: string, password: string) {
+  return api<void>("/auth/reset-password", { method: "POST", body: { token, password } });
 }

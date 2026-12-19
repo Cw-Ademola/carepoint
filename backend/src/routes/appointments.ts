@@ -1,12 +1,12 @@
 import { Router } from "express";
 import mongoose from "mongoose";
 import { isRealDate, SLOTS } from "../lib/dates";
+import { notify } from "../lib/notify";
 import { requireAuth } from "../middleware/requireAuth";
 import { requireRole } from "../middleware/requireRole";
 import { Appointment, statuses, type AppointmentStatus } from "../models/Appointment";
 import { Patient } from "../models/Patient";
 import { User, type Role } from "../models/User";
-import { notify } from "../lib/notify";
 
 export const appointmentsRouter = Router();
 appointmentsRouter.use(requireAuth);
@@ -104,6 +104,13 @@ appointmentsRouter.post("/", requireRole("receptionist", "admin"), async (req, r
       time,
       reason: reason.trim(),
     });
+
+    // Tell the front desk, admins and the booked doctor
+    await notify(`New appointment: ${patient.name} on ${date} at ${time}.`, {
+      roles: ["receptionist", "admin"],
+      userIds: [doctor._id],
+    });
+
     res.status(201).json(appointment.toJSON());
   } catch (error) {
     if (isDuplicateKeyError(error)) {

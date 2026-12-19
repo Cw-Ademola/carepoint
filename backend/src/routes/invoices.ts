@@ -1,6 +1,7 @@
 import { Router } from "express";
 import mongoose from "mongoose";
 import { todayString } from "../lib/dates";
+import { notify } from "../lib/notify";
 import { requireAuth } from "../middleware/requireAuth";
 import { requireRole } from "../middleware/requireRole";
 import { Invoice } from "../models/Invoice";
@@ -51,6 +52,16 @@ invoicesRouter.post("/:id/payments", async (req, res) => {
   );
 
   if (paid) {
+    const amount = new Intl.NumberFormat("en-NG", {
+      style: "currency",
+      currency: "NGN",
+      maximumFractionDigits: 0,
+    }).format(paid.amount);
+
+    await notify(`Payment of ${amount} recorded for ${paid.patientName}.`, {
+      roles: ["receptionist", "admin"],
+    });
+
     res.json(paid.toJSON());
     return;
   }

@@ -4,6 +4,7 @@ interface INotification {
   userId: Types.ObjectId; // who receives it
   message: string;
   readAt: Date | null;
+  createdAt?: Date; // added automatically by timestamps: true
 }
 
 const notificationSchema = new Schema<INotification>(

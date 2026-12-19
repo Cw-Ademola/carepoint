@@ -5,6 +5,7 @@ import { connectDB } from "../config/db";
 import { toDateString, todayString } from "../lib/dates";
 import { Appointment } from "../models/Appointment";
 import { Invoice } from "../models/Invoice";
+import { Notification } from "../models/Notification";
 import { Patient } from "../models/Patient";
 import { User, type Role } from "../models/User";
 
@@ -33,6 +34,7 @@ async function seed() {
     Patient.deleteMany({}),
     Appointment.deleteMany({}),
     Invoice.deleteMany({}),
+    Notification.deleteMany({}),
   ]);
 
   const passwordHash = await bcrypt.hash("password123", 10);
@@ -85,7 +87,14 @@ async function seed() {
     })),
   );
 
-  console.log("Demo users, patients, appointments and invoices created");
+  await Notification.insertMany(
+    users.map((user) => ({
+      userId: user._id,
+      message: "Welcome to CarePoint. This is a demo notification.",
+    })),
+  );
+
+  console.log("Demo users, patients, appointments, invoices and notifications created");
   await mongoose.disconnect();
 }
 

@@ -8,26 +8,35 @@ import { cn } from "@/lib/cn";
 import { getNotifications, markAllRead } from "@/services/notifications";
 import type { AppNotification } from "@/types/AppNotification";
 
+const POLL_MS = 30_000;
+
 export function NotificationBell() {
   const { user } = useAuth();
-  const role = user?.role;
+  const userId = user?.id;
   const [items, setItems] = useState<AppNotification[]>([]);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (!role) return;
+    if (!userId) return;
     let active = true;
+
     const load = () =>
-      getNotifications(role).then((data) => {
-        if (active) setItems(data);
-      });
+      getNotifications()
+        .then((data) => {
+          if (active) setItems(data);
+        })
+        .catch(() => {}); // a failed refresh is fine; try again next time
+
     load();
+    const timer = setInterval(load, POLL_MS);
     window.addEventListener("notifications-changed", load);
+
     return () => {
       active = false;
+      clearInterval(timer);
       window.removeEventListener("notifications-changed", load);
     };
-  }, [role]);
+  }, [userId]);
 
   useEffect(() => {
     if (!open) return;
@@ -36,7 +45,7 @@ export function NotificationBell() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  if (!role) return null;
+  if (!userId) return null;
   const unread = items.filter((n) => !n.read).length;
 
   return (
@@ -61,7 +70,11 @@ export function NotificationBell() {
           <div className="mb-2 flex items-center justify-between">
             <h2 className="font-bold">Notifications</h2>
             {unread > 0 && (
-              <Button variant="secondary" className="px-2 py-1" onClick={() => markAllRead(role)}>
+              <Button
+                variant="secondary"
+                className="px-2 py-1"
+                onClick={() => markAllRead().catch(() => {})}
+              >
                 Mark all read
               </Button>
             )}
@@ -72,7 +85,12 @@ export function NotificationBell() {
               <li key={n.id} className={cn("py-2 text-sm", !n.read && "font-bold")}>
                 <p>{n.message}</p>
                 <p className="text-xs font-normal text-muted">
-                  {new Date(n.createdAt).toLocaleString("en-NG", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                  {new Date(n.createdAt).toLocaleString("en-NG", {
+                    day: "numeric",
+                    month: "short",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
                 </p>
               </li>
             ))}
