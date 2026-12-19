@@ -16,10 +16,10 @@ Features
 
 Tech stack
 Part	Technology
-Frontend	Next.js (App Router), React, TypeScript, Tailwind CSS, Lucide React
-Backend	Node.js, Express, TypeScript
-Database	MongoDB (Atlas) with Mongoose
-Security	bcrypt password hashing, JWT in httpOnly cookies, Helmet, rate limiting
+1. Frontend:	Next.js (App Router), React, TypeScript, Tailwind CSS, Lucide React
+2. Backend:	Node.js, Express, TypeScript
+3. Database:	MongoDB (Atlas) with Mongoose
+4. Security:	bcrypt password hashing, JWT in httpOnly cookies, Helmet, rate limiting
 
 Run it locally
 Requirements
