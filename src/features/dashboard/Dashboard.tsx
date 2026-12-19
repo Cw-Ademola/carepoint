@@ -18,17 +18,35 @@ export function Dashboard() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let active = true;
     const days = weekDays(toDateString(new Date()));
+
     Promise.all([
       getAppointments(days[0], days[6]),
       getPatients({ search: "", gender: "", page: 1 }),
     ])
-      .then(([week, patients]) => setData({ week, patients: patients.total }))
-      .catch(() => setError("Couldn’t load the dashboard. Refresh the page."));
+      .then(([week, patients]) => {
+        if (active) setData({ week, patients: patients.total });
+      })
+      .catch((err) => {
+        if (active) setError(err instanceof Error ? err.message : "Couldn’t load the dashboard.");
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
-  if (!user) return null;
-  if (error) return <p role="alert" className="text-danger">{error}</p>;
+  if (!user) return <p className="text-muted">Loading…</p>;
+
+  if (error) {
+    return (
+      <p role="alert" className="text-danger">
+        {error}
+      </p>
+    );
+  }
+
   if (!data) return <p className="text-muted">Loading dashboard…</p>;
 
   const today = toDateString(new Date());
@@ -68,7 +86,9 @@ export function Dashboard() {
           <ul className="divide-y divide-line">
             {todays.map((a) => (
               <li key={a.id} className="flex items-center justify-between gap-3 py-3 text-sm">
-                <span><strong>{a.time}</strong> {a.patientName}</span>
+                <span>
+                  <strong>{a.time}</strong> {a.patientName}
+                </span>
                 <StatusBadge status={a.status} />
               </li>
             ))}

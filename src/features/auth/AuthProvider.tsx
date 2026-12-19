@@ -33,6 +33,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  // If any request finds the session has ended, log out here too.
+  // AuthGuard then sends the person to the login page.
+  useEffect(() => {
+    const onExpired = () => setUser(null);
+    window.addEventListener("session-expired", onExpired);
+    return () => window.removeEventListener("session-expired", onExpired);
+  }, []);
+
   const value: AuthValue = {
     user,
     isLoading,

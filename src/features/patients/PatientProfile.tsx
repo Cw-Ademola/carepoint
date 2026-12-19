@@ -7,11 +7,29 @@ import type { Patient } from "@/types/patient";
 
 export function PatientProfile({ id }: { id: string }) {
   const [patient, setPatient] = useState<Patient | null | undefined>(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    getPatient(id).then(setPatient);
+    let active = true;
+    getPatient(id)
+      .then((data) => {
+        if (active) setPatient(data);
+      })
+      .catch((err) => {
+        if (active) setError(err instanceof Error ? err.message : "Couldn’t load this patient.");
+      });
+    return () => {
+      active = false;
+    };
   }, [id]);
 
+  if (error) {
+    return (
+      <p role="alert" className="text-danger">
+        {error}
+      </p>
+    );
+  }
   if (patient === null) return <p className="text-muted">Loading…</p>;
   if (!patient) return <p>Patient not found.</p>;
 

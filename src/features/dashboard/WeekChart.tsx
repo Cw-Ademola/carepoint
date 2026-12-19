@@ -11,7 +11,10 @@ export function WeekChart({ data }: Props) {
           <li key={d.label} className="flex items-center gap-3 text-sm">
             <span className="w-10">{d.label}</span>
             <div className="h-3 flex-1 rounded-full bg-canvas">
-              <div className="h-3 rounded-full bg-brand" style={{ width: `${(d.count / max) * 100}%` }} />
+              <div
+                className="h-3 rounded-full bg-brand"
+                style={{ width: `${(d.count / max) * 100}%` }}
+              />
             </div>
             <span className="w-6 text-right">{d.count}</span>
           </li>

@@ -1,0 +1,10 @@
+CarePoint demo accounts (fake data, local development only)
+Password for all accounts: password123
+
+Receptionist: reception@carepoint.test
+Doctor:       doctor@carepoint.test
+Doctor 2:     doctor2@carepoint.test
+Admin:        admin@carepoint.test
+
+If a login fails, run "npm run seed" in the backend folder.
+EOF
