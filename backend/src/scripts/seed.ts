@@ -10,10 +10,10 @@ import { Patient } from "../models/Patient";
 import { User, type Role } from "../models/User";
 
 const demoUsers: { name: string; email: string; role: Role }[] = [
-  { name: "Ada Demo", email: "reception@carepoint.test", role: "receptionist" },
-  { name: "Dr. Tunde Demo", email: "doctor@carepoint.test", role: "doctor" },
-  { name: "Dr. Ngozi Demo", email: "doctor2@carepoint.test", role: "doctor" },
-  { name: "Zainab Demo", email: "admin@carepoint.test", role: "admin" },
+  { name: "Ada Okafor", email: "reception@carepoint.test", role: "receptionist" },
+  { name: "Dr. Tunde Bello", email: "doctor@carepoint.test", role: "doctor" },
+  { name: "Dr. Ngozi Eze", email: "doctor2@carepoint.test", role: "doctor" },
+  { name: "Zainab Musa", email: "admin@carepoint.test", role: "admin" },
 ];
 
 const firstNames = ["Amaka", "Bayo", "Chidi", "Dami", "Efe", "Funmi", "Gozie", "Halima", "Ife", "Jide", "Kemi", "Lanre"];
