@@ -12,9 +12,10 @@ import { patientsRouter } from "./routes/patients";
 
 export const app = express();
 
-// Hosting services sit in front of your app. This makes rate limits see the
-// real visitor's address and not the host's.
-if (process.env.NODE_ENV === "production") app.set("trust proxy", 1);
+// Hosting puts proxies in front of the app. The number of hops is configurable.
+if (process.env.NODE_ENV === "production") {
+  app.set("trust proxy", Number(process.env.TRUST_PROXY_HOPS) || 1);
+}
 
 app.use(helmet());
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
