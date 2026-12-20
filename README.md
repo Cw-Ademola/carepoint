@@ -58,7 +58,8 @@ npm run dev
 Open http://localhost:3000.
 
 
-Demo accounts
+Demo accounts:
+https://carepoint-alpha.vercel.app
 
 Created by npm run seed. The password for every account is password123.
 
@@ -90,7 +91,7 @@ Roadmap
 3. Admin page for managing staff accounts
 4. Live notifications with WebSockets
 5. Automated tests
-6. Deployment (Vercel for the frontend, Render or Railway for the API)
+
 
 
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).

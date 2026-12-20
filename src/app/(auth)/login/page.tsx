@@ -7,8 +7,6 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useAuth } from "@/features/auth/AuthProvider";
 
-const showDemo = process.env.NEXT_PUBLIC_SHOW_DEMO === "true";
-
 export default function LoginPage() {
   const { user, isLoading, login } = useAuth();
   const router = useRouter();
@@ -58,16 +56,6 @@ export default function LoginPage() {
       <Link href="/forgot-password" className="block text-sm text-brand underline">
         Forgot password?
       </Link>
-
-      {showDemo && (
-        <div className="rounded-lg bg-canvas p-3 text-sm text-muted">
-          <p className="font-bold text-ink">Demo accounts</p>
-          <p>reception@carepoint.test</p>
-          <p>doctor@carepoint.test</p>
-          <p>admin@carepoint.test</p>
-          <p>Password: password123</p>
-        </div>
-      )}
     </form>
   );
 }
